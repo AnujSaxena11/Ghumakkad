@@ -154,7 +154,9 @@ export const googleOauthCallback = asyncHandler(async (req, res) => {
     });
     setCsrfCookie(res, csrfToken);
 
-    return res.redirect(process.env.FRONTEND_URL || "http://localhost:5173");
+    return res.redirect(
+        new URL("/dashboard", process.env.FRONTEND_URL || "http://localhost:5173").toString()
+    );
 });
 
 export const loginUser = asyncHandler(async (req, res) => {

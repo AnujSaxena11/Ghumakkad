@@ -1,0 +1,142 @@
+/*
+  From Uiverse.io by satyamchaudharydev - https://uiverse.io/satyamchaudharydev/afraid-yak-30
+  MIT License, Copyright (c) satyamchaudharydev (satyam)
+*/
+
+.ghum-doc-dl-btn {
+  --width: 102px;
+  --height: 34px;
+  --tooltip-height: 32px;
+  --tooltip-width: 108px;
+  --gap-between-tooltip-to-button: 14px;
+  --button-color: #C1121F;
+  --tooltip-color: #FFFDF8;
+  width: var(--width);
+  height: var(--height);
+  background: var(--button-color);
+  position: relative;
+  text-align: center;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(193, 18, 31, 0.22);
+}
+
+.ghum-doc-dl-btn::before {
+  position: absolute;
+  content: attr(data-tooltip);
+  min-width: var(--tooltip-width);
+  padding: 0 8px;
+  height: var(--tooltip-height);
+  background-color: var(--tooltip-color);
+  font-size: 11px;
+  font-weight: 700;
+  color: #1A1816;
+  border: 1px solid rgba(193, 18, 31, 0.25);
+  border-radius: 0.5rem;
+  line-height: var(--tooltip-height);
+  bottom: calc(var(--height) + var(--gap-between-tooltip-to-button) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(26, 24, 22, 0.14);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.ghum-doc-dl-btn::after {
+  position: absolute;
+  content: '';
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-top-color: var(--tooltip-color);
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(100% + var(--gap-between-tooltip-to-button) - 8px);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.ghum-doc-dl-btn::after,
+.ghum-doc-dl-btn::before {
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.35s ease;
+}
+
+.ghum-doc-dl-wrapper,
+.ghum-doc-dl-text,
+.ghum-doc-dl-icon {
+  overflow: hidden;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  color: #FDF0D5;
+  border-radius: 9999px;
+}
+
+.ghum-doc-dl-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: 0;
+}
+
+.ghum-doc-dl-text,
+.ghum-doc-dl-icon {
+  transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ghum-doc-dl-icon {
+  color: #FDF0D5;
+  top: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ghum-doc-dl-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ghum-doc-dl-btn:hover {
+  background: #780000;
+}
+
+.ghum-doc-dl-btn:hover .ghum-doc-dl-text {
+  top: -100%;
+}
+
+.ghum-doc-dl-btn:hover .ghum-doc-dl-icon {
+  top: 0;
+}
+
+.ghum-doc-dl-btn:hover::before,
+.ghum-doc-dl-btn:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ghum-doc-dl-btn:hover::after {
+  bottom: calc(var(--height) + var(--gap-between-tooltip-to-button) - 16px);
+}
+
+.ghum-doc-dl-btn:hover::before {
+  bottom: calc(var(--height) + var(--gap-between-tooltip-to-button));
+}
+
+.ghum-doc-dl-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}

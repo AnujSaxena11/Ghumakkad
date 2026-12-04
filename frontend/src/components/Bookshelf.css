@@ -1,0 +1,1854 @@
+:root, .bookshelf-wrapper {
+  --text: #1a1816;
+  --border-h: rgba(193, 18, 31, 0.2);
+}
+/* ============================================================
+   EXACT 3D BOOKSHELF & ROTATING COVER ANIMATION
+   - Exact physical 3D book rotation inspired by the video:
+     Resting: Spine faces forward (rotateY(-90deg))
+     Active: Rotates in 3D perspective to reveal Front Cover (rotateY(-14deg))
+     Slot width expands from 48px to 240px, sliding neighbor books aside.
+   - Clean continuous shelf with books packed side-by-side (NO bookends/markers).
+   - Minimalist header with horizontal decorative rules.
+   - Interactive Two-Page Open Book Modal on click:
+       Page 1: Project Image Plate + Social/Live Links
+       Page 2: Title + Trimmed Description + Tech Stack
+   ============================================================ */
+
+/* ── Bookshelf Section & Container ─────────────────────────── */
+.bookshelf-wrapper {
+  position: relative;
+  width: 100%;
+  margin: 4px 0 10px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Clean Video-Style Header (———— FAVORITE BOOKS ————) ──── */
+.shelf-video-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 36px;
+  user-select: none;
+}
+
+.shelf-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--border-h);
+  opacity: 0.8;
+}
+
+.shelf-video-title {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: clamp(18px, 2.5vw, 24px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text);
+  margin: 0;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* ── The Shelf Aisle & Scroll Track ────────────────────────── */
+.bookshelf-aisle {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Sleek Sandstone Explorer Navigation Discs ────────────── */
+.shelf-nav-arrow {
+  position: absolute;
+  top: 48%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, #FFFFFF 0%, #FDF0D5 60%, #F5E5C9 100%) !important;
+  border: 1.5px solid rgba(193, 18, 31, 0.35) !important;
+  color: #C1121F !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer !important;
+  z-index: 50;
+  box-shadow: 0 8px 20px -4px rgba(120, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.6) !important;
+  backdrop-filter: blur(12px) !important;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.shelf-nav-arrow:hover {
+  transform: translateY(-50%) scale(1.14) !important;
+  background: linear-gradient(145deg, #C1121F 0%, #9E1B32 50%, #780000 100%) !important;
+  color: #FDF0D5 !important;
+  border-color: #FDF0D5 !important;
+  box-shadow: 0 12px 28px -4px rgba(193, 18, 31, 0.5), 0 0 0 3px rgba(193, 18, 31, 0.25) !important;
+}
+
+.shelf-nav-arrow:active {
+  transform: translateY(-50%) scale(0.92) !important;
+  box-shadow: 0 4px 12px rgba(120, 0, 0, 0.25) !important;
+}
+
+/* Positioned comfortably closer inward without overlapping the books */
+.shelf-nav-left {
+  left: 12px !important;
+}
+
+.shelf-nav-right {
+  right: 12px !important;
+}
+
+.bookshelf-scroll-container {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 40px 0 0 0;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.bookshelf-scroll-container.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+  scroll-behavior: auto;
+}
+
+.bookshelf-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* Shelf track: Continuous aisle of books with generous safety clearance from nav arrows */
+.bookshelf-track {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  min-width: 100%;
+  padding: 20px 68px 0 68px;
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Realistic Shelf Board Ledge ───────────────────────────── */
+.bookshelf-ledge {
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+
+.bookshelf-ledge-surface {
+  width: 100%;
+  height: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .bookshelf-ledge-surface {
+  background: linear-gradient(180deg, #ede7dd 0%, #ded7cb 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.bookshelf-ledge-front {
+  width: 100%;
+  height: 22px;
+  background: linear-gradient(180deg, #1f1d1b 0%, #11100f 100%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.85);
+  box-shadow:
+    0 22px 38px -8px rgba(0, 0, 0, 0.85),
+    0 10px 18px -4px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="light"] .bookshelf-ledge-front {
+  background: linear-gradient(180deg, #c7bfb1 0%, #a89f90 100%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.22);
+  box-shadow:
+    0 18px 28px -6px rgba(0, 0, 0, 0.18),
+    0 6px 12px -4px rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================================
+   3D BOOK COMPONENT (MONOGRAPH SWISS AESTHETIC)
+   Resting: Spine stands forward on the shelf (slot width = 46px)
+   Active: Cover rotates forward in 3D (slot width = 280px + margin)
+   ============================================================ */
+
+/* ── Physical Gravity Book Drop-In Animation (Cascade onto Wood Shelf) ── */
+@keyframes bookDropIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-80px) rotateZ(-3deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(6px) rotateZ(0.5deg);
+  }
+  80% {
+    transform: translateY(-2px) rotateZ(-0.2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateZ(0deg);
+  }
+}
+
+.book-drop-in {
+  animation: bookDropIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.shelf-book-slot {
+  position: relative;
+  height: 350px;
+  width: 46px;
+  margin: 0 4px;
+  flex-shrink: 0;
+  transition: width 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
+    margin 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+  cursor: pointer !important;
+  user-select: none;
+  z-index: 10;
+  perspective: 1200px;
+}
+
+.shelf-book-slot * {
+  cursor: pointer !important;
+}
+
+/* Ambient occlusion crease between adjacent resting books */
+.shelf-book-slot::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -2px;
+  width: 3px;
+  height: 350px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.6) 100%);
+  pointer-events: none;
+  z-index: 20;
+}
+
+[data-theme="light"] .shelf-book-slot::after {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.25) 100%);
+}
+
+/* When Active: Dedicated 260px wide slot ensuring the 3D angled front cover NEVER occludes or hides adjacent books */
+.shelf-book-slot.is-active {
+  width: 260px;
+  margin: 0 14px;
+  z-index: 40;
+}
+
+.shelf-book-slot.is-active::after {
+  display: none;
+}
+
+/* The 3D rotating Book Box */
+.shelf-book-3d {
+  position: relative;
+  width: 235px;
+  height: 350px;
+  transform-style: preserve-3d;
+  transform: translateY(0) translateZ(0) rotateX(0deg);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hovering any resting book: subtle step-forward pull-out effect */
+.shelf-book-slot:not(.is-active):hover .shelf-book-3d {
+  transform: translateY(-8px) translateZ(16px) rotateX(0.5deg);
+}
+
+/* Active Book: dramatic physical 3D elevation and pull-out */
+.shelf-book-slot.is-active .shelf-book-3d {
+  transform: translateY(-12px) translateZ(30px) rotateX(1deg);
+}
+
+/* ── 1. FRONT COVER FACE (SWISS MONOGRAPH) ─────────────────── */
+
+.bk-face-cover {
+  position: absolute;
+  top: 0;
+  left: 36px;
+  width: 235px;
+  height: 350px;
+  transform-origin: left center;
+  /* Resting: Folded closed against the spine in 3D perspective */
+  transform: rotateY(-80deg) scale(0.95);
+  border-radius: 2px 5px 5px 1px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 20px 18px 22px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 10px 20px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    box-shadow 0.5s ease;
+  z-index: 5;
+}
+
+/* Ambient surface shader */
+.bk-face-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    transparent 65%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Dynamic Specular Light Glare Sweep on opening */
+.bk-face-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0) 70%,
+    transparent 100%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.25, 1);
+  pointer-events: none;
+  z-index: 8;
+}
+
+[data-theme="light"] .bk-face-cover {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 8px 18px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .bk-face-cover::before {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    transparent 65%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+}
+
+/* Active Book: cover physically swings open into 3D view with spring physics */
+.shelf-book-slot.is-active .bk-face-cover {
+  transform: rotateY(-16deg) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 24px 48px -10px rgba(0, 0, 0, 0.75),
+    0 8px 18px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.06),
+    opacity 0.35s ease,
+    box-shadow 0.55s ease;
+}
+
+[data-theme="light"] .shelf-book-slot.is-active .bk-face-cover {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.1),
+    0 20px 40px -8px rgba(0, 0, 0, 0.28),
+    0 6px 14px rgba(0, 0, 0, 0.12);
+}
+
+/* Specular glare sweeps across when active */
+.shelf-book-slot.is-active .bk-face-cover::after {
+  transform: translateX(120%);
+}
+
+/* Left spine hinge fold line on cover */
+.bk-cover-hinge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.45) 0%,
+    rgba(0, 0, 0, 0.2) 20%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(0, 0, 0, 0.2) 85%,
+    transparent 100%
+  );
+  border-right: 1px solid rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Main Huge Bold Typography Title at the Top (Swiss Modernist / Monograph) */
+.bk-cover-hero-title {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  margin-top: 2px;
+  margin-bottom: 2px;
+  text-align: left;
+}
+
+.hero-word-single,
+.hero-word-line {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.6px;
+  display: block;
+  word-break: break-word;
+  color: inherit;
+  text-transform: uppercase;
+}
+
+/* Stretched Retro Precision Corner Brackets (Shifted to outer edges) */
+.bk-cover-corner-brackets {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.corner-bracket {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid currentColor;
+  opacity: 0.45;
+}
+
+.corner-tl {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.corner-tr {
+  top: 0;
+  right: 0;
+  border-left: none;
+  border-bottom: none;
+}
+
+.corner-bl {
+  bottom: 0;
+  left: 0;
+  border-right: none;
+  border-top: none;
+}
+
+.corner-br {
+  bottom: 0;
+  right: 0;
+  border-left: none;
+  border-top: none;
+}
+
+/* Retro Technical Accent Lines between Title and Geometric Art */
+.bk-cover-retro-lines {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  margin: 6px 0 6px 0;
+  opacity: 0.55;
+}
+
+.retro-line-main {
+  height: 1.5px;
+  background: currentColor;
+  width: 100%;
+  display: block;
+}
+
+.retro-line-sub {
+  height: 0.75px;
+  background: currentColor;
+  width: 100%;
+  opacity: 0.65;
+  display: block;
+}
+
+/* Destination-aware trip summary on the book cover */
+.bk-cover-trip-brief {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  flex: 1;
+  min-height: 150px;
+  max-height: 184px;
+  margin: 4px 0 7px;
+  padding: 11px 10px 9px;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 5px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+
+.bk-trip-brief-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 5px;
+  border-bottom: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  opacity: 0.78;
+}
+
+.bk-trip-route-stop {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bk-trip-route-pin {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 50%;
+  opacity: 0.88;
+}
+
+.bk-trip-route-pin.is-destination {
+  border-style: dashed;
+}
+
+.bk-trip-route-stop > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.bk-trip-route-label {
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  opacity: 0.58;
+}
+
+.bk-trip-route-stop strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bk-trip-route-connector {
+  height: 8px;
+  margin: -5px 0 -5px 10px;
+  border-left: 1px dashed currentColor;
+  opacity: 0.42;
+}
+
+.bk-trip-brief-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 1px;
+  padding-top: 6px;
+  border-top: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.bk-trip-brief-stats > div,
+.bk-trip-brief-dates {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 7px;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.bk-trip-brief-stats > div span,
+.bk-trip-brief-dates span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bk-trip-brief-dates {
+  font-size: 6.5px;
+  opacity: 0.65;
+}
+
+.bk-cover-geometric-art {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  flex: 1;
+  min-height: 150px;
+  max-height: 175px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0 6px 0;
+}
+
+.bk-cover-geometric-art svg {
+  width: 100%;
+  height: 100%;
+  max-height: 165px;
+  display: block;
+}
+
+/* Footer Creator Line & User Role Pill (View Trip button removed) */
+.bk-cover-footer {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="light"] .bk-cover-footer {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.bk-cover-creator-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5px;
+  overflow: hidden;
+  max-width: 65%;
+  text-align: left;
+}
+
+.bk-cover-creator-label {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 7.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  opacity: 0.65;
+  line-height: 1;
+}
+
+.bk-cover-creator-name {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.bk-cover-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(193, 18, 31, 0.14);
+  border: 1px solid rgba(193, 18, 31, 0.28);
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.bk-seal-star {
+  font-size: 11px;
+  color: #C1121F;
+  line-height: 1;
+}
+
+[data-theme="light"] .bk-cover-seal {
+  background: rgba(193, 18, 31, 0.08);
+  border-color: rgba(193, 18, 31, 0.22);
+}
+
+.bk-role-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.bk-role-dot.is-admin-dot {
+  background: #ef4444;
+  box-shadow: 0 0 5px #ef4444;
+}
+
+.bk-role-dot.is-joined-dot {
+  background: #10b981;
+  box-shadow: 0 0 5px #10b981;
+}
+
+/* ── 2. SPINE FACE (UPRIGHT MONOGRAPH SPINE) ─────────────────── */
+
+.bk-face-spine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46px;
+  height: 350px;
+  border-radius: 2px 0 0 2px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4px 14px 4px;
+  transform-origin: right center;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
+    width 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
+    box-shadow 0.45s ease;
+  z-index: 6;
+  box-shadow:
+    inset 1px 0 3px rgba(255, 255, 255, 0.16),
+    inset -2px 0 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Cylindrical realistic lighting shader across the spine */
+.bk-face-spine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.38) 0%,
+    rgba(255, 255, 255, 0.18) 22%,
+    rgba(255, 255, 255, 0.04) 52%,
+    rgba(0, 0, 0, 0.3) 90%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-theme="light"] .bk-face-spine::before {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.22) 0%,
+    rgba(255, 255, 255, 0.28) 22%,
+    rgba(255, 255, 255, 0.06) 52%,
+    rgba(0, 0, 0, 0.18) 90%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+}
+
+/* Fine bookcloth / paper grain texture shader */
+.bk-face-spine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    rgba(0, 0, 0, 0.035) 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Subtle lighting lift when hovering over resting book spines */
+.shelf-book-slot:not(.is-active):hover .bk-face-spine {
+  box-shadow:
+    inset 1px 0 4px rgba(255, 255, 255, 0.35),
+    inset -2px 0 5px rgba(0, 0, 0, 0.45),
+    0 8px 18px rgba(0, 0, 0, 0.4);
+  filter: brightness(1.08);
+}
+
+/* When Active: Spine transitions into the 3D angled side face of the book */
+.shelf-book-slot.is-active .bk-face-spine {
+  width: 38px;
+  transform: rotateY(-74deg);
+  box-shadow:
+    inset 3px 0 6px rgba(255, 255, 255, 0.22),
+    inset -4px 0 8px rgba(0, 0, 0, 0.55),
+    -6px 0 14px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s ease;
+}
+
+[data-theme="light"] .shelf-book-slot.is-active .bk-face-spine {
+  box-shadow:
+    inset 3px 0 6px rgba(255, 255, 255, 0.3),
+    inset -4px 0 8px rgba(0, 0, 0, 0.35),
+    -4px 0 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Graceful Spine Head & Tail Ornaments (Luxury Bookbinding Side Corners) */
+.bk-spine-head-capsule,
+.bk-spine-tail-capsule {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+
+.bk-spine-head-capsule {
+  padding-top: 2px;
+}
+
+.bk-spine-tail-capsule {
+  position: relative;
+  padding-bottom: 2px;
+  margin-top: auto;
+}
+
+.bk-spine-corner-svg {
+  display: block;
+  color: inherit;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.4));
+}
+
+/* Monospace Volume Index Number positioned inside the lower circular cartouche */
+.bk-spine-cartouche-num {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: inherit;
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Spine Title: Right-Facing Vertical Monograph Title (Uppercase City Name) */
+.bk-spine-title-vertical {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  overflow: hidden;
+  max-height: 180px;
+  line-height: 1.1;
+  color: inherit;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  user-select: none;
+  margin: 6px 0;
+}
+
+/* ── 3. CONTACT DROP SHADOW ONTO SHELF ──────────────────────── */
+
+.bk-shelf-shadow {
+  position: absolute;
+  bottom: -4px;
+  left: 2px;
+  right: 2px;
+  height: 7px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 0%, transparent 75%);
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.45s ease;
+  z-index: 2;
+}
+
+[data-theme="light"] .bk-shelf-shadow {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.28) 0%, transparent 75%);
+}
+
+/* Resting hover: subtle shadow expansion */
+.shelf-book-slot:not(.is-active):hover .bk-shelf-shadow {
+  transform: translateY(3px) scaleX(1.15);
+  opacity: 0.8;
+  filter: blur(1px);
+}
+
+.shelf-book-slot.is-active .bk-shelf-shadow {
+  bottom: -10px;
+  left: -10px;
+  right: -10px;
+  height: 14px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.2) 50%, transparent 75%);
+  transform: scale(1.3) translateY(8px);
+  opacity: 0.45;
+  filter: blur(2px);
+}
+
+[data-theme="light"] .shelf-book-slot.is-active .bk-shelf-shadow {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.1) 50%, transparent 75%);
+}
+
+/* ============================================================
+   TWO-PAGE OPEN BOOK MODAL (REALISTIC HARDCOVER SPREAD)
+   Left Page: Big Image Plate + Graceful Live & Repo Links
+   Right Page: Formatted Editorial Description (Top) + Tech Stack (Bottom)
+   Corners & Accents: Matched to Book's Outside Theme Accent Color
+   ============================================================ */
+
+.openbook-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  background: rgba(8, 8, 10, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: bookFadeIn 0.28s ease-out;
+  overflow-y: auto;
+}
+
+@keyframes bookFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Floating Book Frame */
+.openbook-frame {
+  position: relative;
+  width: 100%;
+  max-width: 1020px;
+  display: flex;
+  flex-direction: column;
+  animation: bookModalPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  margin: auto;
+}
+
+@keyframes bookModalPop {
+  from {
+    transform: perspective(1400px) translateY(24px) scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(1400px) translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Top Floating Navigation Bar */
+.openbook-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.openbook-nav-counter {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.openbook-close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  cursor: pointer !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.openbook-close-btn:hover {
+  background: #ffffff;
+  color: #111111;
+  transform: scale(1.04);
+}
+
+/* Floating Corner Close Button (Pins directly to the top-right of the hardcover book) */
+.openbook-corner-close-btn {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #111111;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer !important;
+  z-index: 50;
+  transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  outline: none;
+}
+
+.openbook-corner-close-btn:hover {
+  transform: scale(1.12) rotate(90deg);
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+}
+
+.openbook-corner-close-btn:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 600px) {
+  .openbook-corner-close-btn {
+    top: -12px;
+    right: -8px;
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Hardcover Shell & Casing */
+.openbook-hardcover {
+  position: relative;
+  width: 100%;
+  background: var(--book-cover-bg, #1e1e1e);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow:
+    0 40px 90px -15px rgba(0, 0, 0, 0.95),
+    0 20px 45px -10px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.openbook-casing {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Silk Bookmark Ribbon */
+.openbook-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 92%;
+  z-index: 35;
+  pointer-events: none;
+  box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 93%, 50% 100%, 0% 93%);
+}
+
+/* Spine Gutter Crease Shader */
+.openbook-gutter {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.32) 0%,
+    rgba(0, 0, 0, 0.08) 38%,
+    rgba(0, 0, 0, 0.02) 50%,
+    rgba(0, 0, 0, 0.08) 62%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Two-Page Paper Spread Container */
+.openbook-spread {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 540px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fbf8f1;
+  box-shadow:
+    inset 0 0 20px rgba(0, 0, 0, 0.1),
+    0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* Common Page Base */
+.openbook-page {
+  flex: 1;
+  position: relative;
+  padding: 34px 38px 28px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+  color: #1f1c19;
+}
+
+/* Left Page (Curvature + Layered Edge Shadow Stack on Left) */
+.left-page {
+  background:
+    radial-gradient(circle at 10% 50%, rgba(255, 255, 255, 0.7) 0%, transparent 70%),
+    linear-gradient(90deg, #f7f3eb 0%, #fbf8f2 84%, #eae2d1 100%);
+  border-right: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow:
+    inset 4px 0 10px rgba(0, 0, 0, 0.06),
+    inset -16px 0 25px -10px rgba(0, 0, 0, 0.25),
+    -2px 0 0 #ede6d8,
+    -4px 0 0 #dfd6c5,
+    -6px 0 0 #d3c9b6;
+}
+
+/* Right Page (Curvature + Layered Edge Shadow Stack on Right) */
+.right-page {
+  background:
+    radial-gradient(circle at 90% 50%, rgba(255, 255, 255, 0.7) 0%, transparent 70%),
+    linear-gradient(270deg, #f7f3eb 0%, #fbf8f2 84%, #eae2d1 100%);
+  border-left: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow:
+    inset -4px 0 10px rgba(0, 0, 0, 0.06),
+    inset 16px 0 25px -10px rgba(0, 0, 0, 0.25),
+    2px 0 0 #ede6d8,
+    4px 0 0 #dfd6c5,
+    6px 0 0 #d3c9b6;
+}
+
+/* Inside Page Decorative Corner Brackets (Matched to Outside Book Theme Accent) */
+.page-corner-bracket {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0.9;
+  transition: all 0.3s ease;
+}
+
+.page-corner-bracket.corner-tl {
+  top: 14px;
+  left: 16px;
+  border-top: 2px solid var(--book-accent);
+  border-left: 2px solid var(--book-accent);
+}
+
+.page-corner-bracket.corner-bl {
+  bottom: 14px;
+  left: 16px;
+  border-bottom: 2px solid var(--book-accent);
+  border-left: 2px solid var(--book-accent);
+}
+
+.page-corner-bracket.corner-tr {
+  top: 14px;
+  right: 16px;
+  border-top: 2px solid var(--book-accent);
+  border-right: 2px solid var(--book-accent);
+}
+
+.page-corner-bracket.corner-br {
+  bottom: 14px;
+  right: 16px;
+  border-bottom: 2px solid var(--book-accent);
+  border-right: 2px solid var(--book-accent);
+}
+
+/* Folio Header on Both Pages */
+.openbook-folio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #7a7266;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.15);
+  margin-bottom: 16px;
+}
+
+.folio-tag {
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+/* Content Wrappers */
+.page-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.page-content-wrapper.right-wrapper {
+  justify-content: space-between;
+}
+
+/* ── LEFT PAGE: BIG IMAGE + GRACEFUL LINKS ─────────────────── */
+.openbook-image-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 280px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ebe5d8;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow:
+    0 12px 28px -6px rgba(0, 0, 0, 0.22),
+    0 4px 12px -2px rgba(0, 0, 0, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  margin-bottom: 16px;
+}
+
+.openbook-big-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.openbook-image-container:hover .openbook-big-img {
+  transform: scale(1.02);
+}
+
+.openbook-no-img {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #8c8273;
+}
+
+.openbook-img-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    transparent 50%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+}
+
+/* Graceful Interactive Links Section */
+.openbook-graceful-links {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.openbook-graceful-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  cursor: pointer !important;
+  transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  white-space: nowrap;
+}
+
+/* Live Link (Curated Accent Button) */
+.openbook-graceful-btn.btn-live {
+  background: var(--btn-accent, #1a1a1a);
+  color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.openbook-graceful-btn.btn-live:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  filter: brightness(1.1);
+}
+
+/* Repo Link (Refined Archival Paper Pill) */
+.openbook-graceful-btn.btn-repo {
+  background: #ffffff;
+  color: #1e1c19;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.openbook-graceful-btn.btn-repo:hover {
+  background: #1e1c19;
+  color: #ffffff;
+  border-color: #1e1c19;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+/* ── RIGHT PAGE: FORMATTED EDITORIAL DESC + TECH STACK ──────── */
+.openbook-desc-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.openbook-title {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 400;
+  line-height: 1.16;
+  color: #181614;
+  margin-bottom: 12px;
+  letter-spacing: -0.4px;
+}
+
+.openbook-desc-body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: #38342e;
+}
+
+.openbook-para {
+  margin: 0 0 10px 0;
+}
+
+/* Refined Drop-Cap */
+.openbook-dropcap {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 34px;
+  float: left;
+  line-height: 0.85;
+  margin: 4px 8px 0 0;
+  color: var(--book-accent);
+  font-weight: 700;
+}
+
+/* Clean Bulleted Feature Lists */
+.openbook-bullet-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 12px 0;
+}
+
+.openbook-bullet-item {
+  position: relative;
+  padding-left: 18px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #403b34;
+}
+
+.openbook-bullet-item::before {
+  content: '◆';
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  font-size: 9px;
+  color: var(--book-accent);
+}
+
+/* Tech Stack Section at Bottom of Right Page */
+.openbook-tech-section {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.16);
+}
+
+.openbook-tech-heading {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #70685c;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.openbook-tech-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.openbook-tech-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: #26221c;
+  letter-spacing: 0.2px;
+  transition: all 0.2s ease;
+}
+
+.openbook-tech-pill:hover {
+  background: #ffffff;
+  border-color: var(--pill-accent);
+  color: var(--pill-accent);
+  transform: translateY(-1px);
+}
+
+/* Page Numbers at Bottom */
+.openbook-page-num {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding-top: 12px;
+  user-select: none;
+}
+
+.num-left {
+  text-align: left;
+}
+
+.num-right {
+  text-align: right;
+}
+
+/* Floating Navigation Arrows (Previous / Next Volume) */
+.openbook-flipper-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(18, 18, 20, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer !important;
+  transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  z-index: 100;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.openbook-flipper-btn:hover {
+  transform: translateY(-50%) scale(1.1);
+  background: #ffffff;
+  color: #111111;
+  border-color: #ffffff;
+}
+
+.openbook-flipper-prev {
+  left: -22px;
+}
+
+.openbook-flipper-next {
+  right: -22px;
+}
+
+/* Responsive Modal (Tablets & Mobile) */
+@media (max-width: 860px) {
+  .openbook-frame {
+    max-width: 100%;
+  }
+
+  .openbook-spread {
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  .openbook-gutter,
+  .openbook-ribbon {
+    display: none;
+  }
+
+  .openbook-page {
+    padding: 24px 20px;
+    box-shadow: none !important;
+  }
+
+  .left-page {
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+  }
+
+  .right-page {
+    border-left: none;
+  }
+
+  .openbook-flipper-btn {
+    top: auto;
+    bottom: -18px;
+    transform: none;
+    width: 38px;
+    height: 38px;
+  }
+
+  .openbook-flipper-btn:hover {
+    transform: scale(1.08);
+  }
+
+  .openbook-flipper-prev {
+    left: 20px;
+  }
+
+  .openbook-flipper-next {
+    right: 20px;
+  }
+}
+
+/* ── Small Devices & Mobile Experience (Dead-Centered Single Book + Touch Scroll) ── */
+@media (max-width: 767px) {
+  /* Full-bleed wrapper so shelf ledge runs seamlessly across the entire phone screen */
+  .bookshelf-wrapper {
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+    overflow-x: clip;
+    padding: 0;
+  }
+
+  .shelf-video-header {
+    margin-bottom: 20px;
+    padding: 0 20px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .bookshelf-aisle {
+    width: 100%;
+    margin-top: 6px;
+    position: relative;
+    overflow: visible;
+  }
+
+  /* Sleek sandstone floating arrow navigation on mobile */
+  .shelf-nav-arrow {
+    display: flex !important;
+    width: 40px !important;
+    height: 40px !important;
+    top: 48% !important;
+    z-index: 100 !important;
+    opacity: 1 !important;
+    border-radius: 50% !important;
+    background: linear-gradient(145deg, #FFFFFF 0%, #FDF0D5 60%, #F5E5C9 100%) !important;
+    border: 1.5px solid rgba(193, 18, 31, 0.35) !important;
+    color: #C1121F !important;
+    box-shadow: 0 4px 14px rgba(120, 0, 0, 0.18) !important;
+  }
+
+  .shelf-nav-left {
+    left: 8px !important;
+  }
+
+  .shelf-nav-right {
+    right: 8px !important;
+  }
+
+  /* Scroll container: allows smooth scroll & touch swipe without snap fighting */
+  .bookshelf-scroll-container {
+    width: 100%;
+    padding: 20px 0 0 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+
+  /*
+   * Crucial: padding-left & padding-right equal to (50vw - 120px).
+   * This guarantees that Book 01, Book 09, and every book in between
+   * can be centered EXACTLY in the middle of the viewport (50vw)!
+   */
+  .bookshelf-track {
+    padding: 16px calc(50vw - 120px) 0 calc(50vw - 120px);
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  /*
+   * Small devices: Inactive books are dimmed and scaled back
+   * so ONLY ONE active book commands 100% importance and focus!
+   */
+  .shelf-book-slot:not(.is-active) {
+    height: 340px;
+    width: 44px;
+    margin: 0;
+    opacity: 0.35;
+    filter: blur(0.4px) grayscale(0.25);
+    transform: scale(0.92);
+    transition:
+      opacity 0.4s ease,
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.4s ease,
+      width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Single active book on mobile: 240px wide, 100% full spotlight, perfectly centered */
+  .shelf-book-slot.is-active {
+    height: 340px;
+    width: 240px;
+    margin: 0 8px;
+    opacity: 1;
+    filter: none;
+    transform: scale(1);
+    z-index: 40;
+    transition:
+      opacity 0.4s ease,
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.4s ease,
+      width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .shelf-book-3d {
+    width: 240px;
+    height: 340px;
+  }
+
+  .shelf-book-slot.is-active .shelf-book-3d {
+    transform: translateY(-8px) translateZ(20px);
+  }
+
+  /* Active front cover: 216px wide, sitting flush next to 24px spine */
+  .bk-face-cover {
+    width: 216px;
+    height: 340px;
+    left: 24px;
+    padding: 18px 16px 14px 18px;
+    transform: rotateY(-10deg);
+  }
+
+  /* Spine face on mobile */
+  .bk-face-spine {
+    width: 44px;
+    height: 340px;
+  }
+
+  .shelf-book-slot.is-active .bk-face-spine {
+    width: 26px;
+    transform: rotateY(-80deg);
+  }
+
+  /* Full-bleed shelf ledge under the books */
+  .bookshelf-ledge {
+    width: 100%;
+  }
+
+  .bookshelf-ledge-surface {
+    height: 12px;
+  }
+
+  .bookshelf-ledge-front {
+    height: 20px;
+  }
+
+  /* Mobile cover typography */
+  .hero-word-single,
+  .hero-word-line {
+    font-size: 32px;
+    line-height: 0.95;
+    letter-spacing: -1.3px;
+  }
+
+  .bk-cover-geometric-art {
+    min-height: 140px;
+    max-height: 160px;
+    margin: 3px 0 5px 0;
+  }
+
+  .bk-cover-corner-brackets {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+  }
+
+  .corner-bracket {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* ── Dedicated Tablet Experience (768px - 1024px) ────────────────────────── */
+/* Full width below Hero with clean centered book and spacious aisle */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .bookshelf-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    overflow-x: clip !important;
+    padding: 0 !important;
+  }
+
+  .bookshelf-aisle {
+    width: 100% !important;
+    position: relative !important;
+    margin-top: 6px !important;
+  }
+
+  .bookshelf-scroll-container {
+    width: 100% !important;
+    padding: 20px 0 0 0 !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .bookshelf-track {
+    padding: 16px calc(50% - 110px) 0 calc(50% - 110px) !important;
+    gap: 10px !important;
+    min-width: auto !important;
+  }
+
+  .shelf-book-slot:not(.is-active) {
+    height: 330px !important;
+    width: 42px !important;
+    margin: 0 !important;
+    opacity: 0.35 !important;
+    transform: scale(0.92) !important;
+  }
+
+  .shelf-book-slot.is-active {
+    height: 330px !important;
+    width: 220px !important;
+    margin: 0 6px !important;
+    opacity: 1 !important;
+    transform: scale(1) !important;
+    z-index: 40 !important;
+  }
+
+  .shelf-book-3d {
+    width: 220px !important;
+    height: 330px !important;
+  }
+
+  .bk-face-cover {
+    width: 196px !important;
+    height: 330px !important;
+    left: 24px !important;
+    padding: 16px 14px 12px 16px !important;
+  }
+
+  .bk-face-spine {
+    width: 42px !important;
+    height: 330px !important;
+  }
+
+  .shelf-nav-arrow {
+    display: flex !important;
+    width: 38px !important;
+    height: 38px !important;
+    top: 48% !important;
+    z-index: 60 !important;
+  }
+
+  .shelf-nav-left {
+    left: 8px !important;
+  }
+
+  .shelf-nav-right {
+    right: 8px !important;
+  }
+}

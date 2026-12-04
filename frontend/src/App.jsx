@@ -20,8 +20,6 @@ import ScrollToTop from './components/ScrollToTop'
 import { verifyOrRefreshSession } from './utils/authSession'
 import { useScrollReveal, useParallax } from './hooks/useScrollReveal'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/auth'
-
 function LandingPage() {
   useScrollReveal()
   useParallax()

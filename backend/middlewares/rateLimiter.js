@@ -6,35 +6,48 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const luaScriptPath = path.join(__dirname, "../utils/rateLimiter.lua");
+const luaScript = fs.readFileSync(luaScriptPath, "utf8");
 
-let luaScriptSha = null;
-
-const loadScript = async () => {
-    try {
-        if (!redisClient.isReady) return;
-        const script = fs.readFileSync(luaScriptPath, "utf8");
-        luaScriptSha = await redisClient.scriptLoad(script);
-    } catch {
-        // Fallback or redis offline
-    }
-};
-
-const rateLimiter = (options = {}) => {
+export const createRateLimiter = (client) => (options = {}) => {
     return async (req, res, next) => {
-        // If Redis is not connected, fail open gracefully so app keeps running smoothly
-        if (!redisClient.isReady) {
+        if (!client.isReady) {
             return next();
         }
+
         try {
-            if (!luaScriptSha) {
-                await loadScript();
+            const limits = options.limits || [];
+            if (limits.length === 0) {
+                return next();
             }
-            next();
-        } catch {
-            next();
+
+            const result = await client.eval(luaScript, {
+                keys: limits.map(({ keyGenerator }) => keyGenerator(req)),
+                arguments: limits.flatMap(({ capacity, refillRate }) => [
+                    String(capacity),
+                    String(refillRate),
+                ]),
+            });
+            const allowed = Number(result[0]) === 1;
+            const retryAfter = Number(result[1]);
+
+            if (!allowed) {
+                res.set("Retry-After", String(retryAfter));
+                return res.status(429).json({
+                    error: "RATE_LIMITED",
+                    message: "Too many requests. Please try again later.",
+                    retryAfter,
+                });
+            }
+
+            return next();
+        } catch (error) {
+            console.error("Redis rate limiter failed; allowing request:", error);
+            return next();
         }
     };
 };
+
+const rateLimiter = createRateLimiter(redisClient);
 
 export default rateLimiter;
 export { rateLimiter };

@@ -22,7 +22,11 @@ export default function Logo({ size = 'default', showTagline = true, className =
       {/* ─── BESPOKE 3D SCENIC 'G' EMBLEM ─── */}
       <div
         className={`relative shrink-0 flex items-center justify-center transition-transform duration-500 ease-out group-hover:scale-105 ${
-          isLarge ? 'w-18 h-18' : isSmall ? 'w-10 h-10' : 'w-13 h-13 sm:w-15 sm:h-15 lg:w-16 lg:h-16'
+          isLarge
+            ? 'w-16 h-16 sm:w-[4.5rem] sm:h-[4.5rem] lg:w-20 lg:h-20'
+            : isSmall
+              ? 'w-10 h-10'
+              : 'w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14'
         }`}
       >
         {/* Soft Ambient Radial Warm Creme Glow */}

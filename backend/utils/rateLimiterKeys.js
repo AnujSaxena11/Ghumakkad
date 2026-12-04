@@ -30,7 +30,28 @@ export const userKey = (req) => {
     return `rl:user:${userHash}:${path}`;
 };
 
+export const emailKey = (req) => {
+    const email = typeof req.body?.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "anon";
+    const path = req.baseUrl || req.path;
+    const emailHash = crypto.createHash("sha256").update(email).digest("hex").slice(0, 16);
+    return `rl:email:${emailHash}:${path}`;
+};
+
+export const refreshTokenKey = (req) => {
+    const refreshToken = req.cookies?.refreshToken;
+    const identifier = typeof refreshToken === "string" && refreshToken
+        ? refreshToken
+        : getClientIp(req);
+    const path = req.baseUrl || req.path;
+    const identifierHash = crypto.createHash("sha256").update(identifier).digest("hex").slice(0, 16);
+    return `rl:refresh:${identifierHash}:${path}`;
+};
+
 export default {
     ipKey,
+    emailKey,
     userKey,
+    refreshTokenKey,
 };

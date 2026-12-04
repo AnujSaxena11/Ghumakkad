@@ -20,6 +20,7 @@ import {
 import confetti from 'canvas-confetti'
 import { api } from '../services/aiApi'
 import { checkDateOverlap } from '../services/communityService'
+import { getCsrfToken } from '../utils/csrfToken'
 import {
   DEFAULT_USD_TO_INR,
   convertAmount,
@@ -175,6 +176,7 @@ export default function PlanTripModal({
     const { days, startDateISO, endDateISO, formattedStart, formattedEnd } = dateMeta
     const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'
     const token = localStorage.getItem('ghummakad_token')
+    const csrfToken = token ? '' : await getCsrfToken(`${backendUrl}/api/auth/csrf-token`)
     let createdBackendTrip = null
 
     const tripName = `${destTitle} Expedition`.slice(0, 80)
@@ -185,6 +187,7 @@ export default function PlanTripModal({
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
       },
       credentials: 'include',
       body: JSON.stringify({

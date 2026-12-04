@@ -92,20 +92,20 @@ export async function getCsrfToken() {
 
 async function fetchWithSessionRefresh(url) {
   const token = localStorage.getItem('ghummakad_token');
-  if (!token) return null;
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
   let response = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers,
     credentials: 'include',
   });
   if (response.status !== 401) return response;
 
   const session = await verifyOrRefreshSession();
   const refreshedToken = localStorage.getItem('ghummakad_token');
-  if (!session.authenticated || !refreshedToken) return response;
+  if (!session.authenticated) return response;
 
   response = await fetch(url, {
-    headers: { Authorization: `Bearer ${refreshedToken}` },
+    headers: refreshedToken ? { Authorization: `Bearer ${refreshedToken}` } : {},
     credentials: 'include',
   });
   return response;

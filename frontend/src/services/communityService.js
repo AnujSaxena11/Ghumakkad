@@ -78,7 +78,8 @@ export function applyTripCountDelta(trip, isFromBackend = false) {
 import { getCsrfToken as getCachedCsrfToken } from '../utils/csrfToken.js';
 import { verifyOrRefreshSession } from '../utils/authSession.js';
 
-const BASE_URL = import.meta.env.VITE_BACKEND_URL;
+const backendUrl = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080').replace(/\/+$/, '');
+const BASE_URL = backendUrl.endsWith('/api') ? backendUrl : `${backendUrl}/api`;
 
 /**
  * Fetch CSRF Token from backend
@@ -415,7 +416,6 @@ export async function setTripVisibility(trip, makePublic, currentUser = null) {
   // Persist to real backend database when trip has a numeric DB ID
   if (Number.isInteger(Number(trip.id))) {
     try {
-      const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
       const token = localStorage.getItem('ghummakad_token');
       const csrfToken = await getCsrfToken();
       const headers = {
@@ -423,7 +423,7 @@ export async function setTripVisibility(trip, makePublic, currentUser = null) {
         ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       };
-      const res = await fetch(`${backendUrl}/api/trip/trip/${encodeURIComponent(trip.id)}`, {
+      const res = await fetch(`${BASE_URL}/trip/trip/${encodeURIComponent(trip.id)}`, {
         method: 'PATCH',
         headers,
         credentials: 'include',

@@ -78,7 +78,7 @@ export function applyTripCountDelta(trip, isFromBackend = false) {
 import { getCsrfToken as getCachedCsrfToken } from '../utils/csrfToken.js';
 import { verifyOrRefreshSession } from '../utils/authSession.js';
 
-const BASE_URL = VITE_API_BASE_URL;
+const BASE_URL = VITE_API_BACKEND_URL;
 
 /**
  * Fetch CSRF Token from backend
